@@ -36,7 +36,7 @@ Item {
                 WlrLayershell.layer: WlrLayer.Overlay
                 WlrLayershell.namespace: "plume"
                 WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-                visible: root.cfg !== null && !hideHere
+                visible: root.cfg !== null && !hideHere && (fx.wantsDraw || fx.painted)
 
                 // a fullscreen window on this screen hides the effects, unless asked not to
                 readonly property var monitor: {
@@ -55,10 +55,13 @@ Item {
                 }
 
                 Effects {
+                    id: fx
                     anchors.fill: parent
                     svc: root.svc
                     originX: win.modelData && typeof win.modelData.x === "number" ? win.modelData.x : 0
                     originY: win.modelData && typeof win.modelData.y === "number" ? win.modelData.y : 0
+                    screenW: win.modelData && typeof win.modelData.width === "number" ? win.modelData.width : 0
+                    screenH: win.modelData && typeof win.modelData.height === "number" ? win.modelData.height : 0
                 }
             }
         }

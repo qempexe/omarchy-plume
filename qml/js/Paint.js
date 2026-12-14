@@ -17,6 +17,40 @@ function haloAlpha(show, still) {
     return 1;
 }
 
+function hasParticles(mem) {
+    if (!mem) return false;
+    return !!(mem.parts && mem.parts.length) || !!(mem.bubbles && mem.bubbles.length);
+}
+
+function colorAnimates(mode) {
+    return mode === "rainbow" || mode === "fade";
+}
+
+function trailActive(s) {
+    const cfg = s.cfg;
+    if (!cfg) return false;
+    const trail = Trails.byKey[cfg.trail] || Trails.byKey.none;
+    if (trail.key === "none") return false;
+    if (s.mem && s.mem.trailKey === trail.key && hasParticles(s.mem)) return true;
+    return !!(s.pts && s.pts.some((p) => p.x >= -50 && p.y >= -50 && p.x <= s.w + 50 && p.y <= s.h + 50));
+}
+
+function findActive(s) {
+    return s.findAge >= 0 && s.findAge < Find.LENGTH;
+}
+
+function needsDraw(s) {
+    const cfg = s.cfg;
+    if (!cfg) return false;
+    if (trailActive(s)) return true;
+    if (s.here) {
+        const halo = Halos.byKey[cfg.halo] || Halos.byKey.none;
+        if (halo.key !== "none" && haloAlpha(cfg.haloShow, s.still) > 0.01) return true;
+        if (findActive(s)) return true;
+    }
+    return false;
+}
+
 function frame(ctx, s) {
     const cfg = s.cfg;
     const c = Object.assign({}, s.colors, { speed: s.speed, time: s.time });

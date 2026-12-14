@@ -14,6 +14,7 @@ const Trails = load(js("Trails.js"));
 const Halos = load(js("Halos.js"));
 const Colors = load(js("Colors.js"));
 const Find = load(js("Find.js"));
+const Paint = load(js("Paint.js"));
 const Schema = load(js("Schema.js"));
 
 let passed = 0;
@@ -136,6 +137,34 @@ test("manifest.json lists every setting with its default and options", () => {
         if (it.options) assert.strictEqual(JSON.stringify(s.options), JSON.stringify(it.options), it.key);
         if (it.kind === "int") assert.deepStrictEqual([s.min, s.max, s.step], [it.min, it.max, it.step], it.key);
     }
+});
+
+test("paint needsDraw stays false when nothing is visible", () => {
+    const base = Object.assign(Schema.defaults(), { trail: "none", halo: "none" });
+    const idle = { cfg: base, pts: [], x: 400, y: 300, here: true, w: 1920, h: 1080, still: 10, findAge: 10, mem: {} };
+    assert.strictEqual(Paint.needsDraw(idle), false, "trail=none, halo=none, no find burst");
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { pts: path_(10) })), false, "stale pts ignored when trail=none");
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { findAge: 0.2 })), true, "active find burst draws");
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { findAge: 0.2, here: false })), false, "find burst only on pointer screen");
+
+    const withTrail = Object.assign({}, base, { trail: "comet" });
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { cfg: withTrail })), false, "resting trail with no points");
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { cfg: withTrail, pts: path_(5) })), true, "trail with points near screen");
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { cfg: withTrail, pts: [{ x: -200, y: -200, t: 0 }] })), false, "points off screen");
+
+    const withSparks = Object.assign({}, base, { trail: "sparks" });
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { cfg: withSparks, mem: { trailKey: "sparks", parts: [{}] } })), true, "active particles keep drawing");
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { cfg: withSparks, mem: { trailKey: "comet", parts: [{}] } })), false, "stale particles from another trail ignored");
+
+    const withHalo = Object.assign({}, base, { halo: "glow", haloShow: "moving" });
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { cfg: withHalo, still: 5 })), false, "moving-only halo faded out at rest");
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { cfg: withHalo, still: 0.05 })), true, "moving-only halo visible while moving");
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { cfg: Object.assign({}, base, { halo: "glow", haloShow: "always" }), here: false })), false, "halo only on pointer screen");
+    assert.strictEqual(Paint.needsDraw(Object.assign({}, idle, { cfg: Object.assign({}, base, { halo: "glow", haloShow: "always" }), here: true })), true, "always halo draws when pointer is here");
+
+    assert.strictEqual(Paint.colorAnimates("rainbow"), true);
+    assert.strictEqual(Paint.colorAnimates("fade"), true);
+    assert.strictEqual(Paint.colorAnimates("theme"), false);
 });
 
 console.log(passed + " passed");

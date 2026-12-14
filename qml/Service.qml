@@ -6,6 +6,7 @@ import "core"
 import "js/Schema.js" as Schema
 import "js/Theme.js" as Theme
 import "js/Motion.js" as Motion
+import "js/Find.js" as Find
 import "js/Pointer.js" as Pointer
 import "js/Ink.js" as Ink
 import "js/Cursor.js" as Cursor
@@ -267,7 +268,12 @@ Item {
         return run + "/hypr/" + sig + "/.socket.sock"
     }
 
+    readonly property bool hasTrail: root.cfg.trail !== "none"
+    readonly property bool hasHalo: root.cfg.halo !== "none"
+    readonly property bool findActive: root.now >= root.findAt && (root.now - root.findAt) < Find.LENGTH * 1000
+    readonly property bool needsOverlay: root.cfg.enabled && (root.hasTrail || root.hasHalo || root.findActive)
     readonly property bool tracking: root.cfg.enabled && root.socketPath !== ""
+                                     && (root.hasTrail || root.hasHalo || root.cfg.shake || root.findActive)
     property var motion: Motion.fresh()
     property bool asking: false
     property double askedAt: 0
@@ -361,7 +367,13 @@ Item {
         root.frame++
     }
 
-    function find() { root.findAt = Date.now() }
+    function find() {
+        const t = Date.now()
+        root.now = t
+        root.lastFrame = t
+        root.findAt = t
+        if (root.socketPath !== "") root.ask()
+    }
 
     // ---- the pointer: theme, size and hiding ------------------------------------------------
     property var cursorThemes: []
@@ -634,9 +646,9 @@ Item {
 
     // ---- the effects layer ---------------------------------------------------------
     Loader {
-        active: root.tracking
+        active: root.needsOverlay
         source: "overlay/Overlay.qml"
-        onLoaded: item.svc = root
+        onLoaded: { item.svc = root; root.frame++ }
         onStatusChanged: if (status === Loader.Error) console.warn("Plume: the effects layer could not load")
     }
 
