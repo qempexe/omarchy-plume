@@ -37,7 +37,10 @@ var tabs = [
             { key: "trailSize", label: "Thickness", kind: "int", fallback: 8, min: 2, max: 30, step: 1,
               when: [{ key: "trail", not: ["none"] }] },
             { key: "trailStrength", label: "Strength", kind: "int", fallback: 85, min: 10, max: 100, step: 5,
-              hint: "How solid it is: low is a faint wisp.", when: [{ key: "trail", not: ["none"] }] }
+              hint: "How solid it is: low is a faint wisp.", when: [{ key: "trail", not: ["none"] }] },
+            { key: "trailSmooth", label: "Smoothing", kind: "int", fallback: 10, min: 0, max: 100, step: 5,
+              hint: "Sharp at 0, soft curves at 100.",
+              when: [{ key: "trail", not: ["none"] }] }
         ] }
     ] },
     { key: "halo", title: "Halo", groups: [

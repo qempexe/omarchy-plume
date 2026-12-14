@@ -33,6 +33,7 @@
       "trailLife": 45,
       "trailSize": 8,
       "trailStrength": 85,
+      "trailSmooth": 10,
       "halo": "glow",
       "haloSize": 64,
       "haloStrength": 70,
@@ -144,6 +145,16 @@
         "step": 5,
         "defaultValue": 85,
         "description": "How solid it is: low is a faint wisp."
+      },
+      {
+        "key": "trailSmooth",
+        "type": "integer",
+        "label": "Smoothing",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 10,
+        "description": "Sharp at 0, soft curves at 100."
       },
       {
         "key": "halo",
