@@ -4,6 +4,7 @@
 .import "Colors.js" as Colors
 .import "Find.js" as Find
 .import "Ink.js" as Ink
+.import "Motion.js" as Motion
 
 // One frame of the effects: the trail, the halo and the find burst, painted into a
 // canvas. Used by the layer on every screen and by the pictures in the settings.
@@ -29,7 +30,7 @@ function frame(ctx, s) {
         for (const k in s.mem) delete s.mem[k];
         s.mem.trailKey = trail.key;
     }
-    const tg = { ctx, pts: s.pts, size: cfg.trailSize, strength: cfg.trailStrength / 100, life: cfg.trailLife / 100,
+    const tg = { ctx, pts: Motion.smoothPath(s.pts, cfg.trailSmooth), size: cfg.trailSize, strength: cfg.trailStrength / 100, life: cfg.trailLife / 100,
                  dt: s.dt, moved: s.moved, mem: s.mem, time: s.time, color, busy: false };
     ctx.save();
     try { trail.draw(tg); } catch (e) { }

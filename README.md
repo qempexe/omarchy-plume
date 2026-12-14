@@ -62,7 +62,7 @@ Programs that only know XCursor (GTK 3 ones such as WebKitGTK apps, and X11 ones
 
 ![Trails](screenshots/trails.png)
 
-**Comet**, **Beads**, **Ribbon**, **Sparks**, **Echoes** and **Bubbles**, or none. Each one has its length (how long it stays, from 0.15 to 1.5 seconds), its thickness and its strength.
+**Comet**, **Beads**, **Ribbon**, **Sparks**, **Echoes** and **Bubbles**, or none. Each one has its length (how long it stays, from 0.15 to 1.5 seconds), its thickness, its strength and its smoothing (from sharp corners that follow every jolt of the mouse to soft curves).
 
 ### Halos
 

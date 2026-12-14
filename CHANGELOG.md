@@ -4,6 +4,13 @@ All notable changes to Plume. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Trail smoothing**: a Smoothing setting on the Trail tab rounds the pointer's path
+  before any trail draws it, from sharp corners at 0 to soft curves at 100. It starts at 10.
+
 ## [1.1.1] - 2026-11-04
 
 ### Fixed

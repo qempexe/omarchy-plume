@@ -1,7 +1,7 @@
 // node tests/test_motion.js: the pointer path, speed, stillness and shaking
 const fs = require("fs"), path = require("path"), assert = require("assert");
 const load = (f) => fs.readFileSync(path.join(__dirname, "..", "qml", "js", f), "utf8").replace(/^\.pragma.*$/m, "");
-const M = new Function(load("Motion.js") + "; return { fresh, parse, add, prune, pointsFor, speed01, stillFor, shaken };")();
+const M = new Function(load("Motion.js") + "; return { fresh, parse, add, prune, pointsFor, speed01, stillFor, shaken, smoothPath };")();
 
 assert.deepStrictEqual(M.parse('{"x": 812, "y": 455}'), { x: 812, y: 455 });
 assert.deepStrictEqual(M.parse('{"x": 1.5, "y": -20}'), { x: 1.5, y: -20 });
@@ -44,6 +44,13 @@ assert.ok(shook, "a quick left-right shake is noticed");
 const calm = M.fresh();
 for (let i = 0; i < 40; i++) M.add(calm, 100 + i * 15, 300, 20000 + i * 16);
 assert.ok(!M.shaken(calm, 20640, 10), "a straight move is not a shake");
+// smoothing: 0 leaves the path alone, more rounds a sharp corner but keeps both ends
+const corner = [{ x: 0, y: 0, t: 0 }, { x: 50, y: 0, t: 0.25 }, { x: 100, y: 0, t: 0.5 }, { x: 100, y: 50, t: 0.75 }, { x: 100, y: 100, t: 1 }];
+assert.strictEqual(M.smoothPath(corner, 0), corner, "0: as sampled");
+const soft = M.smoothPath(corner, 100);
+assert.deepStrictEqual([soft[0], soft[4]], [corner[0], corner[4]], "the ends stay put");
+assert.ok(soft[2].x < 100 && soft[2].y > 0, "the corner is cut");
+assert.strictEqual(soft[2].t, 0.5, "ages are kept");
 console.log("motion tests: ok");
 
 // ---- the pointer commands ------------------------------------------------------
