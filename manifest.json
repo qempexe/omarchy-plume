@@ -33,10 +33,14 @@
       "trailLife": 45,
       "trailSize": 8,
       "trailStrength": 85,
+      "trailAdapt": "off",
+      "trailAdaptAmount": 35,
       "halo": "glow",
       "haloSize": 64,
       "haloStrength": 70,
       "haloShow": "always",
+      "haloAdapt": "off",
+      "haloAdaptAmount": 35,
       "colorMode": "theme",
       "customColor": "#7aa2f7",
       "customColor2": "#f7768e",
@@ -146,6 +150,28 @@
         "description": "How solid it is: low is a faint wisp."
       },
       {
+        "key": "trailAdapt",
+        "type": "enum",
+        "label": "Adapt",
+        "options": [
+          "off",
+          "visible",
+          "discreet"
+        ],
+        "defaultValue": "off",
+        "description": "Change the trail's lightness from what is under the pointer. Options: off, visible, discreet."
+      },
+      {
+        "key": "trailAdaptAmount",
+        "type": "integer",
+        "label": "Difference",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 35,
+        "description": "Visible: at least this far from the background. Discreet: at most this far."
+      },
+      {
         "key": "halo",
         "type": "enum",
         "label": "Halo",
@@ -192,6 +218,28 @@
         ],
         "defaultValue": "always",
         "description": "When still waits a moment after the pointer stops, then fades in. Options: always, moving (While moving), still (When still)."
+      },
+      {
+        "key": "haloAdapt",
+        "type": "enum",
+        "label": "Adapt",
+        "options": [
+          "off",
+          "visible",
+          "discreet"
+        ],
+        "defaultValue": "off",
+        "description": "Change the halo's lightness from what is under the pointer. Options: off, visible, discreet."
+      },
+      {
+        "key": "haloAdaptAmount",
+        "type": "integer",
+        "label": "Difference",
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "defaultValue": 35,
+        "description": "Visible: at least this far from the background. Discreet: at most this far."
       },
       {
         "key": "colorMode",

@@ -40,7 +40,7 @@ Canvas {
             cfg: root.cfg, pts: pts, x: px, y: py, here: here, w: width, h: height,
             colors: s.colorCtx, time: s.now / 1000, dt: s.dt, moved: here ? s.moved : 0,
             speed: Motion.speed01(st), still: Motion.stillFor(st, s.now), findAge: (s.now - s.findAt) / 1000,
-            mem: root.mem
+            mem: root.mem, under: s.under
         })
         root.painted = busy || pts.length > 0 || here
         if (here) s.overlayBusy = busy

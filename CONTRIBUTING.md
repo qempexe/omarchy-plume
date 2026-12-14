@@ -29,7 +29,7 @@ Each list lives in one file: `qml/js/parts/Surfaces.js`, `Lines.js` and `Ornamen
 
 ## A new halo
 
-The same in `qml/js/halos/`, listed in `qml/js/Halos.js`. A halo draws around `g.x`, `g.y` on a screen of `g.w` by `g.h`; set `full: true` when it reaches across the whole screen.
+The same in `qml/js/halos/`, listed in `qml/js/Halos.js`. A halo draws around `g.x`, `g.y` on a screen of `g.w` by `g.h`; set `full: true` when it reaches across the whole screen. Give `reach`, how far it draws from the pointer along a diagonal as a multiple of `g.size` (1 when left out): adaptive colors read the screen just past it.
 
 ## A new color mode
 
@@ -48,6 +48,7 @@ node tests/test_motion.js     # the pointer's path, shaking, and the hyprctl com
 node tests/test_bridge.js     # the replacement-bar bridge, its allowlist and the panel surface stay in step
 python3 tests/test_manifest.py
 python3 tests/test_xcursor.py   # the XCursor copy: sizes, hotspot, frames and links (needs rsvg-convert)
+python3 tests/test_pixel.py     # the one-pixel reading behind the adaptive colors
 ```
 
 The settings panel shows every new arrow, trail, halo and color mode as a tile on its own. Keep comments and text plain: say what it does, the way the rest of the files do.

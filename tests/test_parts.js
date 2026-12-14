@@ -15,6 +15,8 @@ const Halos = load(js("Halos.js"));
 const Colors = load(js("Colors.js"));
 const Find = load(js("Find.js"));
 const Schema = load(js("Schema.js"));
+const Adapt = load(js("Adapt.js"));
+const Paint = load(js("Paint.js"));
 
 let passed = 0;
 function test(name, fn) {
@@ -123,6 +125,66 @@ test("saved places keep everything but the look at login", () => {
     assert.strictEqual(s.startLook, undefined);
     assert.deepStrictEqual(Schema.cleanSettings(s), s);
     assert.strictEqual(Schema.cleanSettings([1]), null);
+});
+
+test("adaptive colors: visible stands out, discreet blends in, the hue stays", () => {
+    const L = (c) => Adapt.oklab(c)[0];
+    const dark = [18, 18, 24], light = [245, 245, 240], navy = [30, 40, 90];
+    // a dark color on a dark background turns light enough, and stays blue
+    const v = Adapt.color(navy, dark, "visible", 40);
+    assert.ok(L(v) - L(dark) >= 0.39, "visible: " + v);
+    assert.ok(v[2] > v[0] && v[2] > v[1], "still blue: " + v);
+    // on a light background it goes darker instead
+    const w = Adapt.color([230, 230, 250], light, "visible", 40);
+    assert.ok(L(light) - L(w) >= 0.39, "visible on light: " + w);
+    // already far enough: left alone, alpha kept
+    const far = [240, 240, 255, 0.5];
+    assert.strictEqual(Adapt.color(far, dark, "visible", 40), far);
+    // discreet: at most the amount apart, and on the color's own side
+    const d = Adapt.color([240, 200, 120], dark, "discreet", 10);
+    assert.ok(Math.abs(L(d) - L(dark)) <= 0.101 && L(d) > L(dark), "discreet: " + d);
+    assert.strictEqual(Adapt.color(navy, null, "visible", 40), navy);
+    assert.strictEqual(Adapt.color(navy, dark, "off", 40), navy);
+    for (const mode of ["visible", "discreet"]) for (const amount of [0, 50, 100])
+        for (const c of Adapt.color([255, 0, 128, 1], [128, 128, 128], mode, amount))
+            assert.ok(isFinite(c) && c >= 0 && c <= 255, mode + " " + amount + ": " + c);
+});
+
+test("adaptive colors: the screen is read ahead, past the effects, on the pointer's screen", () => {
+    const screens = [{ x: 0, y: 0, w: 1920, h: 1080 }, { x: 1920, y: 0, w: 2560, h: 1440 }];
+    const moving = [{ x: 500, y: 500 }, { x: 480, y: 490 }];
+    const reach = Adapt.reach(Object.assign(Schema.defaults(), { trail: "comet", trailSize: 8, halo: "glow", haloSize: 64 }));
+    assert.strictEqual(reach, 72);
+    const p = Adapt.probe(500, 500, moving, reach, screens);
+    assert.ok(p.x > 500 && p.y > 500, "ahead: " + JSON.stringify(p));
+    assert.ok(Math.hypot(p.x - 500, p.y - 500) >= reach, "past the halo");
+    // in a corner it turns to a diagonal that stays on the screen
+    const c = Adapt.probe(1915, 1075, moving, reach, screens);
+    assert.ok(c.x < 1920 && c.y < 1080, "kept on its screen: " + JSON.stringify(c));
+    assert.strictEqual(Adapt.probe(NaN, 0, [], reach, screens), null);
+    assert.strictEqual(Adapt.reach(Object.assign(Schema.defaults(), { trail: "none", halo: "crosshair", haloSize: 200 })), 8);
+    assert.strictEqual(JSON.stringify(Adapt.pixelArgs("/p/tools/pixel.py", 3, 4)), JSON.stringify(["python3", "-I", "/p/tools/pixel.py", "3", "4"]));
+    assert.strictEqual(Adapt.pixelArgs("pixel.py", 3, 4), null);
+    assert.strictEqual(Adapt.pixelArgs("/p/tools/pixel.py", 3.5, 4), null);
+    assert.strictEqual(JSON.stringify(Adapt.parsePixel("12 34 255\n")), "[12,34,255]");
+    assert.strictEqual(Adapt.parsePixel("12 34 256"), null);
+    assert.strictEqual(Adapt.parsePixel("nope"), null);
+});
+
+test("adaptive colors reach the trail and the halo", () => {
+    const seen = [];
+    const ctx = mockCtx();
+    const draw = (cfg) => {
+        const s = { cfg: Object.assign(Schema.defaults(), cfg), pts: path_(20), x: 400, y: 300, here: true, w: 1920, h: 1080,
+                    colors: colorCtx, time: 1, dt: 1 / 60, moved: 10, speed: 0.5, still: 0, findAge: 99, mem: {}, under: [10, 10, 14] };
+        Paint.frame(ctx, s);
+    };
+    ctx.createRadialGradient = () => ({ addColorStop: (t, c) => seen.push(c) });
+    draw({ colorMode: "custom", customColor: "#1a1a2a", trail: "none", halo: "glow", haloAdapt: "visible", haloAdaptAmount: 60 });
+    const adapted = seen.slice();
+    seen.length = 0;
+    draw({ colorMode: "custom", customColor: "#1a1a2a", trail: "none", halo: "glow", haloAdapt: "off" });
+    assert.ok(adapted.length && adapted[0] !== seen[0], adapted[0] + " vs " + seen[0]);
 });
 
 test("manifest.json lists every setting with its default and options", () => {
