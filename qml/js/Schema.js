@@ -38,6 +38,15 @@ var tabs = [
               when: [{ key: "trail", not: ["none"] }] },
             { key: "trailStrength", label: "Strength", kind: "int", fallback: 85, min: 10, max: 100, step: 5,
               hint: "How solid it is: low is a faint wisp.", when: [{ key: "trail", not: ["none"] }] }
+        ] },
+        { title: "Contrast", items: [
+            { key: "trailAdapt", label: "Adapt", kind: "enum", fallback: "off",
+              options: ["off", "visible", "discreet"], labels: { off: "Off", visible: "Visible", discreet: "Discreet" },
+              hint: "Change the trail's lightness from what is under the pointer.",
+              when: [{ key: "trail", not: ["none"] }] },
+            { key: "trailAdaptAmount", label: "Difference", kind: "int", fallback: 35, min: 0, max: 100, step: 5,
+              hint: "Visible: at least this far from the background. Discreet: at most this far.",
+              when: [{ key: "trail", not: ["none"] }, { key: "trailAdapt", not: ["off"] }] }
         ] }
     ] },
     { key: "halo", title: "Halo", groups: [
@@ -55,6 +64,15 @@ var tabs = [
               options: ["always", "moving", "still"], labels: { always: "Always", moving: "While moving", still: "When still" },
               hint: "When still waits a moment after the pointer stops, then fades in.",
               when: [{ key: "halo", not: ["none"] }] }
+        ] },
+        { title: "Contrast", items: [
+            { key: "haloAdapt", label: "Adapt", kind: "enum", fallback: "off",
+              options: ["off", "visible", "discreet"], labels: { off: "Off", visible: "Visible", discreet: "Discreet" },
+              hint: "Change the halo's lightness from what is under the pointer.",
+              when: [{ key: "halo", not: ["none"] }] },
+            { key: "haloAdaptAmount", label: "Difference", kind: "int", fallback: 35, min: 0, max: 100, step: 5,
+              hint: "Visible: at least this far from the background. Discreet: at most this far.",
+              when: [{ key: "halo", not: ["none"] }, { key: "haloAdapt", not: ["off"] }] }
         ] }
     ] },
     { key: "colors", title: "Colors", groups: [

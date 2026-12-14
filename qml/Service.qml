@@ -10,6 +10,7 @@ import "js/Pointer.js" as Pointer
 import "js/Ink.js" as Ink
 import "js/Cursor.js" as Cursor
 import "js/BarBridge.js" as BarBridge
+import "js/Adapt.js" as Adapt
 
 // Shared brain of Plume, one for the whole shell:
 //   * the settings and the saved looks
@@ -362,6 +363,50 @@ Item {
     }
 
     function find() { root.findAt = Date.now() }
+
+    // ---- adaptive colors: what is under the pointer ------------------------------------
+    // While the trail or the halo adapts, the screen is read beside the pointer, just past
+    // the effects (the screen as shown holds them too), a few times a second while the
+    // pointer moves and once a second or two while it rests. One pixel each time, read by
+    // tools/pixel.py with grim; nothing is kept.
+    readonly property bool trailAdapts: root.cfg.trail !== "none" && root.cfg.trailAdapt !== "off"
+    readonly property bool haloAdapts: root.cfg.halo !== "none" && root.cfg.haloAdapt !== "off"
+    readonly property bool adapting: root.tracking && (root.trailAdapts || root.haloAdapts)
+    property var under: null                      // [r, g, b] beside the pointer, eased
+    property string probedAt: ""
+    property double probedTime: 0
+    readonly property string pixelScript: decodeURIComponent(Qt.resolvedUrl("../tools/pixel.py").toString().replace(/^file:\/\//, ""))
+    onAdaptingChanged: if (!adapting) { root.under = null; root.probedAt = "" }
+    Timer {
+        interval: 150
+        repeat: true
+        running: root.adapting
+        onTriggered: root.probe()
+    }
+    function probe() {
+        if (pixelRun.running) return
+        const st = root.motion
+        const screens = Quickshell.screens.map((s) => ({ x: s.x, y: s.y, w: s.width, h: s.height }))
+        const p = Adapt.probe(st.x, st.y, st.pts, Adapt.reach(root.cfg), screens)
+        if (!p) return
+        const at = p.x + "," + p.y, age = Date.now() - root.probedTime
+        // the same spot: read again now and then, the background may change under it
+        if (at === root.probedAt && age < (root.resting ? 2000 : 1000)) return
+        const argv = Adapt.pixelArgs(root.pixelScript, p.x, p.y)
+        if (!argv) return
+        root.probedAt = at
+        root.probedTime = Date.now()
+        pixelRun.start(argv)
+    }
+    Run {
+        id: pixelRun
+        seconds: 2
+        maxOut: 64
+        onDone: function(code, out, err) {
+            const c = code === 0 ? Adapt.parsePixel(out) : null
+            if (c && root.adapting) root.under = Adapt.ease(root.under, c)
+        }
+    }
 
     // ---- the pointer: theme, size and hiding ------------------------------------------------
     property var cursorThemes: []

@@ -5,6 +5,7 @@ var halo = {
     key: "target",
     label: "Target",
     about: "Four corner brackets around the pointer, turning slowly.",
+    reach: 0.75,    // the corners of its brackets
     draw(g) {
         const ctx = g.ctx, r = g.size * 0.5, arm = r * 0.45;
         ctx.save();

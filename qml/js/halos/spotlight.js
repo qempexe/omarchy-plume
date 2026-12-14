@@ -5,6 +5,7 @@ var halo = {
     key: "spotlight",
     label: "Spotlight",
     about: "Dims the screen except a soft circle around the pointer. Best with Show set to When still.",
+    reach: 0,    // clear inside its circle, so the screen is read there
     full: true,
     draw(g) {
         const ctx = g.ctx, r = g.size * 1.4;

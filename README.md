@@ -82,6 +82,8 @@ Eight color modes for the trail and the halo together:
 - **Custom** and **Gradient**: one or two colors of your own.
 - **Rainbow**, **Drift** (one hue, slowly turning) and **Speed** (cool when slow, hot when fast).
 
+The trail and the halo can each adapt their color to what is under the pointer, under **Contrast** in their tab. **Visible** keeps them at least the **Difference** you set away from the background's lightness, lighter on a dark background and darker on a light one; **Discreet** keeps them at most that far, so they blend in. Only the lightness changes, so the color mode's hue stays.
+
 The settings panel has its own colors, under **Colors › This panel**: **Follow theme** matches your Omarchy theme live, **Theme palette** gives every tab its own color from the theme, **Window borders** takes the colors of your active window border, **Custom** uses your own background, text and accent, and **Monochrome** removes every hue. Text can stay always readable, follow the theme, or use your own color. The panel can have an outline in your window border's gradient, at the border's own angle, or in one of its colors, a tint of the accent, and any opacity.
 
 ### Shake to find
@@ -170,6 +172,7 @@ Eight tabs: **Looks**, **Trail**, **Halo**, **Colors**, **Cursor**, **Find**, **
 - The effects stop drawing when the pointer rests, and are hidden over fullscreen windows unless you say otherwise.
 - The cursor is changed with `hyprctl setcursor` and `hyprctl eval`, only for the settings you change, and only for this session of Hyprland; your config files are never touched.
 - The cursor made in Plume is written by the shell itself. Only its XCursor copy is drawn by a program, `tools/xcursor.py` with `rsvg-convert`, and GTK's cursor is set with `gsettings`, for those two keys only. When you stop wearing it, its folders' `manifest.hl` is moved aside to `manifest.hl.off`, so Hyprland never picks it up by itself at the next login.
+- While a color adapts, one pixel beside the pointer, just past the effects, is read with `grim` (through `tools/pixel.py`) a few times a second while the pointer moves and every second or two while it rests. Nothing is kept or sent anywhere. With the spotlight halo and a small size, the pixel can fall in its dimmed area.
 - Text fields read at most 1 KB from the clipboard, only on Ctrl+V or Shift+Insert.
 - The bar button works in the built-in bar and in replacement bars. Where the shell gives a replacement bar's widget no live service, Plume reads a detached snapshot and calls a short list of actions instead; the effects and the cursor are unchanged either way.
 
@@ -204,15 +207,17 @@ qml/
     ├── Motion.js        the pointer's path, speed and shaking (unit-tested)
     ├── Pointer.js       cursor themes and the hyprctl commands (unit-tested)
     ├── Paint.js         draws one frame; Find.js draws the find rings
+    ├── Adapt.js         colors that adapt to what is under the pointer (unit-tested)
     ├── Schema.js        every setting and the ready made looks
     ├── BarBridge.js     the detached snapshot and actions a replacement bar's widget can reach
     └── Ink.js, Theme.js, Demo.js
 assets/                  the logo, light and dark
 tools/manifest.js        writes manifest.json from Schema.js
 tools/xcursor.py         draws the XCursor copy of the cursor made in Plume
+tools/pixel.py           reads one pixel of the screen with grim, for the adaptive colors
 tests/                   node tests/test_parts.js · node tests/test_cursor.js · node tests/test_motion.js
                          node tests/test_bridge.js · python3 tests/test_manifest.py
-                         python3 tests/test_xcursor.py
+                         python3 tests/test_xcursor.py · python3 tests/test_pixel.py
 ```
 
 ### Upgrading and uninstalling

@@ -5,6 +5,7 @@ var halo = {
     key: "pulse",
     label: "Pulse",
     about: "A breathing ring that sends out a wave now and then.",
+    reach: 1,    // its wave grows to about its size
     draw(g) {
         const ctx = g.ctx, base = g.size * 0.42;
         const breath = 1 + 0.08 * Math.sin(g.time * 3.2);

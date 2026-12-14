@@ -4,6 +4,13 @@ All notable changes to Plume. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Adaptive colors**: the trail and the halo can each adapt their color to what is under the pointer, under **Contrast** in their tab. **Visible** keeps them at least the **Difference** away from the background's lightness, **Discreet** at most that far. Only the perceived lightness (OKLab) changes, so the hue stays. One pixel beside the pointer is read with `grim` through `tools/pixel.py`.
+- Halos can give their `reach`, so the screen is read just past them.
+
 ## [1.1.1] - 2026-11-04
 
 ### Fixed

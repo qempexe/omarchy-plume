@@ -5,6 +5,7 @@ var halo = {
     key: "glow",
     label: "Glow",
     about: "A soft light around the pointer.",
+    reach: 1,
     draw(g) {
         const ctx = g.ctx, r = g.size;
         const grad = ctx.createRadialGradient(g.x, g.y, 0, g.x, g.y, r);

@@ -10,12 +10,14 @@
 // Every halo, in the order the settings show them. Each one lives in its own file
 // under halos/ (see CONTRIBUTING.md).
 //
-// A halo is { key, label, about, full?, draw(g) }. draw() paints around the pointer:
+// A halo is { key, label, about, full?, reach?, draw(g) }. draw() paints around the pointer:
 //   g.x, g.y   the pointer; g.w, g.h the screen
 //   g.size     how big the settings ask for; g.strength 0..1 how solid
 //   g.time     seconds, for anything that moves on its own
 //   g.color(t, alpha)  the color, t 0 at the pointer .. 1 farther out
 // full: true when it reaches across the whole screen (the spotlight, the crosshair).
+// reach: how far it draws from the pointer along a diagonal, as a multiple of g.size
+// (1 when left out); adaptive colors read the screen just past it.
 // A halo that animates on its own sets g.busy = true.
 
 var list = [None.halo, Glow.halo, Ring.halo, Pulse.halo, Spotlight.halo, Crosshair.halo, Target.halo];

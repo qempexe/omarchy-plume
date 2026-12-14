@@ -5,6 +5,7 @@ var halo = {
     key: "crosshair",
     label: "Crosshair",
     about: "Thin lines across the screen through the pointer, for lining things up.",
+    reach: 0,    // its lines run straight across; the screen is read on a diagonal
     full: true,
     draw(g) {
         const ctx = g.ctx, gap = g.size * 0.35, reach = Math.max(g.w, g.h);
