@@ -76,6 +76,25 @@ function pointsFor(st, now, life, ox, oy) {
     return out;
 }
 
+// The path with its corners rounded: amount 0 (as sampled, abrupt) .. 100 (soft curves).
+// Each pass pulls every point toward its neighbours (1-2-1); both ends stay put, so the
+// trail still starts right at the pointer.
+function smoothPath(pts, amount) {
+    const passes = Math.round(Math.max(0, Math.min(100, amount || 0)) / 100 * 12);
+    if (passes === 0 || pts.length < 3) return pts;
+    let cur = pts;
+    for (let k = 0; k < passes; k++) {
+        const out = [cur[0]];
+        for (let i = 1; i < cur.length - 1; i++) {
+            const a = cur[i - 1], b = cur[i], c = cur[i + 1];
+            out.push({ x: (a.x + 2 * b.x + c.x) / 4, y: (a.y + 2 * b.y + c.y) / 4, t: b.t });
+        }
+        out.push(cur[cur.length - 1]);
+        cur = out;
+    }
+    return cur;
+}
+
 // ---- shake to find -------------------------------------------------------------
 // A shake is the pointer going left and right, quickly, several times. Each sideways
 // run long enough counts as a turn when it reverses; enough turns close together is
