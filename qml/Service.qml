@@ -358,8 +358,13 @@ Item {
         root.moved = root.motion.moved
         root.motion.moved = 0
         root.ask()
-        root.frame++
+        // At rest nothing changes on screen: keep polling the pointer, send no frames.
+        // One frame still goes out on the way into rest so the overlays clear.
+        const idle = root.resting && root.moved === 0
+        if (!idle || !root.restFramed) root.frame++
+        root.restFramed = idle
     }
+    property bool restFramed: false
 
     function find() { root.findAt = Date.now() }
 
