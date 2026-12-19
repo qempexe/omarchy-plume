@@ -21,7 +21,15 @@ Canvas {
 
     Connections {
         target: root.svc
-        function onFrameChanged() { root.requestPaint() }
+        // Screens away from the pointer with nothing left on them get no frame at all.
+        function onFrameChanged() {
+            const s = root.svc
+            if (!s || !root.cfg) return
+            const px = s.motion.x - root.originX, py = s.motion.y - root.originY
+            const near = isFinite(px) && px >= -50 && py >= -50 && px <= root.width + 50 && py <= root.height + 50
+            if (near || root.painted || (root.mem.parts && root.mem.parts.length)
+                    || (root.mem.bubbles && root.mem.bubbles.length)) root.requestPaint()
+        }
     }
 
     onPaint: {
@@ -42,7 +50,7 @@ Canvas {
             speed: Motion.speed01(st), still: Motion.stillFor(st, s.now), findAge: (s.now - s.findAt) / 1000,
             mem: root.mem
         })
-        root.painted = busy || pts.length > 0 || here
+        root.painted = busy || near    // pts holds the whole trail, on any screen
         if (here) s.overlayBusy = busy
     }
 }
