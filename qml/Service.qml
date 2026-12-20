@@ -359,12 +359,17 @@ Item {
         root.motion.moved = 0
         root.ask()
         // At rest nothing changes on screen: keep polling the pointer, send no frames.
-        // One frame still goes out on the way into rest so the overlays clear.
-        const idle = root.resting && root.moved === 0
+        // One frame still goes out on the way into rest so the overlays clear, and one
+        // after a setting or the theme changes; a halo in shifting colors keeps going.
+        const idle = root.resting && root.moved === 0 && !root.colorsShift
         if (!idle || !root.restFramed) root.frame++
         root.restFramed = idle
     }
     property bool restFramed: false
+    readonly property bool colorsShift: root.cfg.halo !== "none" && root.cfg.haloShow !== "moving"
+                                        && (root.cfg.colorMode === "rainbow" || root.cfg.colorMode === "fade")
+    onCfgChanged: root.restFramed = false
+    onColorCtxChanged: root.restFramed = false
 
     function find() { root.findAt = Date.now() }
 
