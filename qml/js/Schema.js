@@ -211,8 +211,8 @@ var tabs = [
         ] },
         { title: "Hiding", items: [
             { key: "hideAfter", label: "Hide when idle", kind: "enum", fallback: "keep",
-              options: ["keep", "0", "2", "5", "10", "30"],
-              labels: { keep: "As Omarchy sets it", "0": "Never", "2": "2 s", "5": "5 s", "10": "10 s", "30": "30 s" },
+              options: ["keep", "0", "2", "5", "10", "20"],
+              labels: { keep: "As Omarchy sets it", "0": "Never", "2": "2 s", "5": "5 s", "10": "10 s", "20": "20 s" },
               hint: "Hide the pointer after it rests this long." },
             { key: "hideTyping", label: "Hide while typing", kind: "enum", fallback: "keep",
               options: ["keep", "on", "off"], labels: { keep: "As Omarchy sets it", on: "On", off: "Off" } }
@@ -292,7 +292,8 @@ function cleanValue(key, v) {
         // cursor made here
         return typeof v === "string" && (v === "" || v === MINE || /^[A-Za-z0-9][A-Za-z0-9._+ -]{0,63}$/.test(v)) ? v : it.fallback;
     default: {
-        const s = typeof v === "number" ? String(v) : v;
+        let s = typeof v === "number" ? String(v) : v;
+        if (key === "hideAfter" && s === "30") s = "20";   // Hyprland hides after 20 s at most
         return typeof s === "string" && it.options.indexOf(s) >= 0 ? s : it.fallback;
     }
     }

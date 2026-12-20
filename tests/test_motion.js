@@ -64,6 +64,8 @@ assert.strictEqual(P.setcursorArgs("Adwaita", 4), null, "sizes stay sensible");
 assert.deepStrictEqual(P.optionsArgs({ inactive_timeout: 5, hide_on_key_press: true }),
     ["hyprctl", "eval", "hl.config({ cursor = { inactive_timeout = 5, hide_on_key_press = true } })"]);
 assert.strictEqual(P.optionsArgs({ inactive_timeout: "5); os.execute('x" }), null, "only numbers and true/false reach Lua");
+assert.deepStrictEqual(P.optionsArgs({ inactive_timeout: 30 }),
+    ["hyprctl", "eval", "hl.config({ cursor = { inactive_timeout = 20 } })"], "Hyprland takes 20 s at most");
 assert.strictEqual(P.optionsArgs({}), null);
 assert.strictEqual(P.getoptionArgs("general:gaps_in"), null);
 assert.strictEqual(P.parseOption('{"option":"cursor:inactive_timeout","int":3,"set":true}'), 3);

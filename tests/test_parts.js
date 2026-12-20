@@ -100,6 +100,7 @@ test("schema: every default is valid and survives cleanValue", () => {
     assert.strictEqual(Schema.cleanValue("pointerTheme", "Bibata-Modern-Ice"), "Bibata-Modern-Ice");
     assert.strictEqual(Schema.cleanValue("pointerTheme", "$(rm -rf ~)"), "");
     assert.strictEqual(Schema.cleanValue("hideAfter", 5), "5");
+assert.strictEqual(Schema.cleanValue("hideAfter", "30"), "20", "the old 30 s becomes the longest Hyprland takes");
 });
 
 test("looks: each one is a real, different set of looks keys", () => {

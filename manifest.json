@@ -840,10 +840,10 @@
           "2",
           "5",
           "10",
-          "30"
+          "20"
         ],
         "defaultValue": "keep",
-        "description": "Hide the pointer after it rests this long. Options: keep (As Omarchy sets it), 0 (Never), 2 (2 s), 5 (5 s), 10 (10 s), 30 (30 s)."
+        "description": "Hide the pointer after it rests this long. Options: keep (As Omarchy sets it), 0 (Never), 2 (2 s), 5 (5 s), 10 (10 s), 20 (20 s)."
       },
       {
         "key": "hideTyping",

@@ -54,7 +54,7 @@ function setcursorArgs(theme, size) {
 function optionsArgs(opts) {
     const parts = [];
     if (opts && typeof opts.inactive_timeout === "number" && isFinite(opts.inactive_timeout))
-        parts.push("inactive_timeout = " + Math.max(0, Math.min(600, Math.round(opts.inactive_timeout))));
+        parts.push("inactive_timeout = " + Math.max(0, Math.min(20, Math.round(opts.inactive_timeout))));
     if (opts && typeof opts.hide_on_key_press === "boolean")
         parts.push("hide_on_key_press = " + (opts.hide_on_key_press ? "true" : "false"));
     if (opts && typeof opts.enable_hyprcursor === "boolean")
