@@ -6,6 +6,7 @@ import "core"
 import "js/Schema.js" as Schema
 import "js/Theme.js" as Theme
 import "js/Motion.js" as Motion
+import "js/Find.js" as Find
 import "js/Pointer.js" as Pointer
 import "js/Ink.js" as Ink
 import "js/Cursor.js" as Cursor
@@ -267,7 +268,12 @@ Item {
         return run + "/hypr/" + sig + "/.socket.sock"
     }
 
+    // The pointer is followed only while something uses it: a trail, a halo, shake to
+    // find, or a find burst on its way. With none of them, nothing runs at all.
+    readonly property bool drawsEffects: root.cfg.trail !== "none" || root.cfg.halo !== "none"
+    property bool finding: false                  // a find burst is showing
     readonly property bool tracking: root.cfg.enabled && root.socketPath !== ""
+                                     && (root.drawsEffects || root.cfg.shake || root.finding)
     property var motion: Motion.fresh()
     property bool asking: false
     property double askedAt: 0
@@ -344,7 +350,9 @@ Item {
                                     && !root.overlayBusy && root.now - root.findAt > 1600
     Timer {
         id: ticker
-        interval: root.resting ? 125 : Math.round(1000 / Number(root.cfg.fps))
+        // shake to find alone draws nothing: a steady 30 checks a second are enough for it
+        interval: root.resting ? 125
+            : (root.drawsEffects || root.finding ? Math.round(1000 / Number(root.cfg.fps)) : 33)
         repeat: true
         running: root.tracking
         onTriggered: root.tick()
@@ -371,7 +379,25 @@ Item {
     onCfgChanged: root.restFramed = false
     onColorCtxChanged: root.restFramed = false
 
-    function find() { root.findAt = Date.now() }
+    function find() {
+        const t = Date.now()
+        if (!root.tracking) {
+            // nothing followed the pointer until now: start from where it is, not from
+            // where it was the last time
+            root.motion = Motion.fresh()
+            root.lastFrame = t
+            root.now = t
+        }
+        root.findAt = t
+        root.finding = true
+        findEnd.restart()
+        root.ask()
+    }
+    Timer {
+        id: findEnd
+        interval: Math.round(Find.LENGTH * 1000) + 300
+        onTriggered: root.finding = false
+    }
 
     // ---- the pointer: theme, size and hiding ------------------------------------------------
     property var cursorThemes: []
@@ -644,7 +670,7 @@ Item {
 
     // ---- the effects layer ---------------------------------------------------------
     Loader {
-        active: root.tracking
+        active: root.tracking && (root.drawsEffects || root.finding)
         source: "overlay/Overlay.qml"
         onLoaded: item.svc = root
         onStatusChanged: if (status === Loader.Error) console.warn("Plume: the effects layer could not load")
