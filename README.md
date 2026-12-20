@@ -94,7 +94,7 @@ Lost the pointer on a big screen? Shake the mouse left and right and rings rush 
 
 **Cursor** also wears any installed theme instead, from `~/.local/share/icons`, `~/.icons` and `/usr/share/icons`, at the size you pick, and sets how the pointer hides:
 
-- **Hide when idle**: never, or after 2, 5, 10 or 30 seconds.
+- **Hide when idle**: never, or after 2, 5, 10 or 20 seconds.
 - **Hide while typing**: on or off.
 
 Each one starts at **As Omarchy sets it**, which leaves it alone. Plume remembers what was there before it changed anything and puts it back when you return to that.
