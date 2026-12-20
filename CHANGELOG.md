@@ -11,6 +11,14 @@ All notable changes to Plume. The format follows
 - **Trail smoothing**: a Smoothing setting on the Trail tab rounds the pointer's path
   before any trail draws it, from sharp corners at 0 to soft curves at 100. It starts at 10.
 
+## [1.1.3] - 2026-12-20
+
+### Changed
+
+- With no trail and no halo, the effects layer isn't loaded and the pointer isn't
+  followed at all; shake to find alone checks the pointer 30 times a second, and a find
+  from the bar or a key binding starts the layer just for its burst.
+
 ## [1.1.2] - 2026-12-20
 
 ### Added
@@ -75,6 +83,7 @@ All notable changes to Plume. The format follows
 - **A settings panel** with a live preview (your own cursor in it), the cursor on a light and a dark strip as you design it, a search across every setting, and an About tab.
 - **The bar button**: effects on and off, the settings, find, and scroll for looks.
 
+[1.1.3]: https://github.com/qempexe/omarchy-plume/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/qempexe/omarchy-plume/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/qempexe/omarchy-plume/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/qempexe/omarchy-plume/compare/v1.0.0...v1.1.0
